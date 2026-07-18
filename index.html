@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ParkEase — Smart Parking Lot Management System for malls, airports, and commercial spaces. Real-time slot tracking, VIP parking, EV charging, and admin analytics.">
+  <title>ParkEase — Smart Parking Management</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+  <div class="app">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🅿️</div>
+        <div>
+          <div class="brand-text">ParkEase</div>
+          <div class="brand-sub">Smart Parking</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="entry">
+          <span class="nav-icon">🚪</span>
+          <span>Entry Gate</span>
+        </button>
+        <button class="nav-item" data-page="exit">
+          <span class="nav-icon">🚗</span>
+          <span>Exit Gate</span>
+        </button>
+
+        <div class="nav-section-label">Manage</div>
+        <button class="nav-item" data-page="map">
+          <span class="nav-icon">🗺️</span>
+          <span>Parking Map</span>
+          <span class="nav-badge" id="nav-badge-occupied" style="display:none">0</span>
+        </button>
+        <button class="nav-item" data-page="search">
+          <span class="nav-icon">🔍</span>
+          <span>Search</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <span class="nav-icon">📋</span>
+          <span>History</span>
+        </button>
+
+        <div class="nav-section-label">System</div>
+        <button class="nav-item" data-page="config">
+          <span class="nav-icon">⚙️</span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="flex items-center justify-between" style="padding:var(--space-2) var(--space-3)">
+          <span style="font-size:var(--text-sm);color:var(--color-text-muted)">🌙 Dark Mode</span>
+          <label class="toggle">
+            <input type="checkbox" id="theme-toggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+          <div>
+            <h2 id="header-title">Dashboard</h2>
+            <span class="page-subtitle" id="header-subtitle">Overview & real-time monitoring</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <span style="font-size:var(--text-sm);color:var(--color-text-muted)" id="current-time"></span>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <!-- ============ DASHBOARD ============ -->
+        <section id="page-dashboard" class="page-section active">
+          <!-- Stats Row -->
+          <div class="stats-grid mb-6">
+            <div class="stat-card blue">
+              <div class="stat-icon">🏢</div>
+              <div class="stat-info">
+                <div class="stat-label">Total Slots</div>
+                <div class="stat-value" id="stat-total">0</div>
+              </div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon">🚗</div>
+              <div class="stat-info">
+                <div class="stat-label">Occupied</div>
+                <div class="stat-value" id="stat-occupied">0</div>
+              </div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-icon">✅</div>
+              <div class="stat-info">
+                <div class="stat-label">Available</div>
+                <div class="stat-value" id="stat-available">0</div>
+              </div>
+            </div>
+            <div class="stat-card amber">
+              <div class="stat-icon">💰</div>
+              <div class="stat-info">
+                <div class="stat-label">Today's Revenue</div>
+                <div class="stat-value" id="stat-revenue">₹0</div>
+              </div>
+            </div>
+            <div class="stat-card purple">
+              <div class="stat-icon">⚡</div>
+              <div class="stat-info">
+                <div class="stat-label">EV Charging</div>
+                <div class="stat-value" id="stat-ev-charging">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts & Activity -->
+          <div class="dashboard-grid">
+            <div class="card">
+              <h3 style="margin-bottom:var(--space-5)">Occupancy Overview</h3>
+              <div class="occupancy-chart-wrapper">
+                <div id="occupancy-ring"></div>
+                <div id="occupancy-bars" class="occupancy-bars"></div>
+              </div>
+              <div class="flex items-center justify-between mt-4" style="font-size:var(--text-sm);color:var(--color-text-muted)">
+                <span>Today: <strong id="stat-today-entries" style="color:var(--color-text)">0</strong> entries · <strong id="stat-today-exits" style="color:var(--color-text)">0</strong> exits</span>
+                <span id="stat-occupancy-pct" style="font-weight:var(--weight-bold);color:var(--color-primary-light)">0%</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom:var(--space-5)">Recent Activity</h3>
+              <div id="activity-feed" class="activity-feed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ENTRY GATE ============ -->
+        <section id="page-entry" class="page-section">
+          <div class="gate-container">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+              <div class="step-dot active"></div>
+              <div class="step-connector"></div>
+              <div class="step-dot"></div>
+            </div>
+
+            <!-- Step 1: Select & Enter -->
+            <div id="entry-step-1" class="gate-step active">
+              <div class="card">
+                <h3 style="margin-bottom:var(--space-2)">Select Vehicle Type</h3>
+                <p style="margin-bottom:var(--space-5);font-size:var(--text-sm)">Choose the vehicle type to find an available slot</p>
+
+                <div id="entry-vehicle-grid" class="vehicle-type-grid mb-6"></div>
+
+                <div class="divider"></div>
+
+                <div class="flex flex-col gap-4">
+                  <div class="form-group">
+                    <label class="form-label" for="entry-vehicle-number">Vehicle Number</label>
+                    <input type="text" class="form-input" id="entry-vehicle-number" 
+                           placeholder="e.g. MH 12 AB 1234" autocomplete="off" style="text-transform:uppercase">
+                  </div>
+
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <label class="toggle">
+                        <input type="checkbox" id="entry-vip-toggle">
+                        <span class="toggle-slider"></span>
+                      </label>
+                      <span style="font-size:var(--text-sm);font-weight:var(--weight-medium)">⭐ VIP Parking</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="gate-actions">
+                  <button class="btn btn-primary btn-lg" id="entry-generate-btn">
+                    🎫 Generate Ticket
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Ticket Generated -->
+            <div id="entry-step-2" class="gate-step">
+              <div id="entry-ticket-display"></div>
+              <div class="gate-actions mt-6">
+                <button class="btn btn-primary" id="entry-new-btn">
+                  ➕ New Entry
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ EXIT GATE ============ -->
+        <section id="page-exit" class="page-section">
+          <div class="gate-container">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+              <div class="step-dot active"></div>
+              <div class="step-connector"></div>
+              <div class="step-dot"></div>
+              <div class="step-connector"></div>
+              <div class="step-dot"></div>
+            </div>
+
+            <!-- Step 1: Lookup -->
+            <div id="exit-step-1" class="gate-step active">
+              <div class="card">
+                <h3 style="margin-bottom:var(--space-2)">Scan Ticket</h3>
+                <p style="margin-bottom:var(--space-5);font-size:var(--text-sm)">Enter the ticket ID or search by vehicle number</p>
+
+                <div class="flex flex-col gap-4">
+                  <div class="form-group" id="exit-ticket-group">
+                    <label class="form-label" for="exit-ticket-id">Ticket ID</label>
+                    <input type="text" class="form-input" id="exit-ticket-id" 
+                           placeholder="e.g. TKT-ABCD1234" autocomplete="off" style="text-transform:uppercase">
+                  </div>
+
+                  <div class="form-group" id="exit-vehicle-group" style="display:none">
+                    <label class="form-label" for="exit-vehicle-number">Vehicle Number</label>
+                    <input type="text" class="form-input" id="exit-vehicle-number" 
+                           placeholder="e.g. MH 12 AB 1234" autocomplete="off" style="text-transform:uppercase">
+                  </div>
+
+                  <div class="flex items-center gap-3">
+                    <label class="toggle">
+                      <input type="checkbox" id="exit-lost-toggle">
+                      <span class="toggle-slider"></span>
+                    </label>
+                    <span style="font-size:var(--text-sm);font-weight:var(--weight-medium)">🎫 Lost Ticket?</span>
+                  </div>
+                </div>
+
+                <div class="gate-actions">
+                  <button class="btn btn-primary btn-lg" id="exit-lookup-btn">
+                    🔍 Lookup
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Bill -->
+            <div id="exit-step-2" class="gate-step">
+              <div id="exit-bill-display"></div>
+              <div class="gate-actions mt-6">
+                <button class="btn btn-success btn-lg" id="exit-pay-btn">
+                  💳 Process Payment
+                </button>
+                <button class="btn btn-ghost" onclick="ExitPage.resetForm()">
+                  ← Back
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 3: Success -->
+            <div id="exit-step-3" class="gate-step">
+              <div id="exit-success-display"></div>
+              <div class="gate-actions mt-6">
+                <button class="btn btn-primary" id="exit-new-btn">
+                  🚗 New Exit
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ PARKING MAP ============ -->
+        <section id="page-map" class="page-section">
+          <div class="map-controls">
+            <div class="tabs" id="map-floor-tabs"></div>
+            <div class="map-legend">
+              <div class="legend-item"><div class="legend-dot available"></div> Available</div>
+              <div class="legend-item"><div class="legend-dot occupied"></div> Occupied</div>
+              <div class="legend-item"><div class="legend-dot reserved"></div> VIP/Reserved</div>
+              <div class="legend-item"><div class="legend-dot charging"></div> EV Charging</div>
+            </div>
+          </div>
+          <div id="map-floor-content"></div>
+        </section>
+
+        <!-- ============ SEARCH ============ -->
+        <section id="page-search" class="page-section">
+          <div class="search-container">
+            <div class="card mb-6">
+              <div class="search-input-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="form-input" id="search-input" 
+                       placeholder="Search by ticket ID or vehicle number..." 
+                       autocomplete="off" style="padding-left:var(--space-10)">
+              </div>
+            </div>
+            <div id="search-results">
+              <div class="empty-state" style="padding:var(--space-8)">
+                <div class="empty-state-icon">🔍</div>
+                <div class="empty-state-text">Search for a vehicle</div>
+                <div class="empty-state-sub">Enter a ticket ID (e.g., TKT-ABCD1234) or vehicle number</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ HISTORY ============ -->
+        <section id="page-history" class="page-section">
+          <!-- Filters -->
+          <div class="history-filters">
+            <div class="form-group" style="min-width:140px">
+              <label class="form-label">Vehicle Type</label>
+              <select class="form-select" id="history-filter-type">
+                <option value="all">All Types</option>
+                <option value="bike">🏍️ Bike</option>
+                <option value="car">🚗 Car</option>
+                <option value="suv">🚙 SUV</option>
+                <option value="ev">⚡ EV</option>
+              </select>
+            </div>
+            <div class="form-group" style="min-width:140px">
+              <label class="form-label">From Date</label>
+              <input type="date" class="form-input" id="history-filter-from">
+            </div>
+            <div class="form-group" style="min-width:140px">
+              <label class="form-label">To Date</label>
+              <input type="date" class="form-input" id="history-filter-to">
+            </div>
+            <div class="form-group" style="min-width:120px">
+              <label class="form-label">VIP</label>
+              <select class="form-select" id="history-filter-vip">
+                <option value="all">All</option>
+                <option value="true">VIP Only</option>
+                <option value="false">Regular</option>
+              </select>
+            </div>
+            <div class="form-group" style="align-self:flex-end">
+              <button class="btn btn-ghost btn-sm" id="history-export-btn">📥 Export CSV</button>
+            </div>
+          </div>
+
+          <!-- Summary -->
+          <div id="history-summary" class="history-summary"></div>
+
+          <!-- Table -->
+          <div class="table-wrapper">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticket ID</th>
+                    <th>Type</th>
+                    <th>Vehicle No.</th>
+                    <th>Slot</th>
+                    <th>Entry</th>
+                    <th>Exit</th>
+                    <th>Duration</th>
+                    <th>Amount</th>
+                    <th>Tags</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section id="page-config" class="page-section">
+          <div class="config-container">
+            <!-- Rate Card -->
+            <div class="config-section">
+              <h3>💰 Hourly Rates</h3>
+              <div id="config-rates-grid" class="rate-grid"></div>
+              <div class="mt-4">
+                <button class="btn btn-primary btn-sm" id="config-save-rates">Save Rates</button>
+              </div>
+            </div>
+
+            <!-- Slot Counts -->
+            <div class="config-section">
+              <h3>🏗️ Slot Configuration</h3>
+              <div id="config-slots-grid" class="rate-grid"></div>
+              <div class="mt-4">
+                <button class="btn btn-primary btn-sm" id="config-save-slots">Save Slot Config</button>
+              </div>
+            </div>
+
+            <!-- Other Settings -->
+            <div class="config-section">
+              <h3>⚙️ Other Settings</h3>
+              <div class="rate-grid">
+                <div class="rate-card">
+                  <div class="rate-type"><span class="rate-icon">⚡</span><span>EV Charging Fee</span></div>
+                  <div class="form-group">
+                    <label class="form-label">Surcharge per hour (₹)</label>
+                    <input type="number" class="form-input" id="config-ev-fee" min="0" step="5">
+                  </div>
+                </div>
+                <div class="rate-card">
+                  <div class="rate-type"><span class="rate-icon">⭐</span><span>VIP Multiplier</span></div>
+                  <div class="form-group">
+                    <label class="form-label">Rate multiplier (e.g., 2 = double)</label>
+                    <input type="number" class="form-input" id="config-vip-mult" min="1" max="10" step="0.5">
+                  </div>
+                </div>
+                <div class="rate-card">
+                  <div class="rate-type"><span class="rate-icon">🎫</span><span>Lost Ticket Penalty</span></div>
+                  <div class="form-group">
+                    <label class="form-label">Flat penalty (₹)</label>
+                    <input type="number" class="form-input" id="config-lost-penalty" min="0" step="50">
+                  </div>
+                </div>
+                <div class="rate-card">
+                  <div class="rate-type"><span class="rate-icon">🏢</span><span>Floors</span></div>
+                  <div class="form-group">
+                    <label class="form-label">Number of parking floors</label>
+                    <input type="number" class="form-input" id="config-floors" min="1" max="10" step="1">
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4">
+                <button class="btn btn-primary btn-sm" id="config-save-other">Save Settings</button>
+              </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="config-section">
+              <h3 style="color:var(--color-danger)">⚠️ Danger Zone</h3>
+              <div class="card" style="border-color:hsla(0,84%,60%,0.25)">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div style="font-weight:var(--weight-semibold)">Reset All Data</div>
+                    <div style="font-size:var(--text-sm);color:var(--color-text-muted)">Clear all tickets, slots, and reset configuration to defaults</div>
+                  </div>
+                  <button class="btn btn-danger btn-sm" id="config-reset-btn">Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /page-content -->
+    </div><!-- /main-content -->
+  </div><!-- /app -->
+
+  <!-- ============ MODALS ============ -->
+
+  <!-- Slot Detail Modal -->
+  <div id="slot-detail-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Slot Details</h3>
+        <button class="modal-close">✕</button>
+      </div>
+      <div id="slot-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="modal-overlay">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-header">
+        <h3 style="color:var(--color-danger)">⚠️ Confirm Reset</h3>
+        <button class="modal-close">✕</button>
+      </div>
+      <p style="margin-bottom:var(--space-6)">
+        This will permanently delete <strong>all tickets, parking data, and reset configuration</strong> to factory defaults. This action cannot be undone.
+      </p>
+      <div class="flex gap-3" style="justify-content:flex-end">
+        <button class="btn btn-ghost" id="reset-cancel-btn">Cancel</button>
+        <button class="btn btn-danger" id="reset-confirm-btn">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/parking.js"></script>
+  <script src="js/entry.js"></script>
+  <script src="js/exit.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Live Clock -->
+  <script>
+    function updateClock() {
+      const el = document.getElementById('current-time');
+      if (el) {
+        el.textContent = new Date().toLocaleString('en-IN', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true
+        });
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
